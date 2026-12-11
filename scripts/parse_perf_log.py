@@ -6,7 +6,7 @@ Extracts per-generation timing breakdowns from logs/llm_dit.jsonl,
 groups into generation sessions, and prints a summary table. Useful for
 tracking performance across code changes and config tweaks.
 
-Last updated: 2026-03-08
+Last updated: 2026-12-11
 
 Usage:
     uv run python scripts/parse_perf_log.py                     # latest 5 runs
@@ -19,22 +19,11 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-
-try:
-    import orjson as json
-
-    def loads(b):
-        return json.loads(b)
-
-except ImportError:
-    import json  # type: ignore[no-redef]
-
-    def loads(b):
-        return json.loads(b)
 
 
 DEFAULT_LOG = Path(__file__).parent.parent / "logs" / "llm_dit.jsonl"
@@ -135,7 +124,7 @@ def parse_log(log_path: Path) -> list[GenerationRun]:
             if not line_bytes:
                 continue
             try:
-                entry = loads(line_bytes)
+                entry = json.loads(line_bytes)
             except Exception:
                 continue
 

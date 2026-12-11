@@ -240,7 +240,7 @@ class TestFlux2PromptUpsamplerVision:
     def test_upsample_builds_vision_content(self):
         """When reference_image_b64 is provided, message content should include image_url."""
         from unittest.mock import patch, MagicMock
-        import orjson
+        import json
         from llm_dit.utils.prompt_rewriter import Flux2PromptUpsampler
 
         upsampler = Flux2PromptUpsampler(api_url="http://fake:8080")
@@ -255,7 +255,7 @@ class TestFlux2PromptUpsamplerVision:
 
             # Extract the request body from the httpx.post call
             call_kwargs = mock_post.call_args
-            body = orjson.loads(call_kwargs.kwargs["content"])
+            body = json.loads(call_kwargs.kwargs["content"])
 
             # User message content should be a list with image_url and text parts
             user_msg = body["messages"][-1]
@@ -272,7 +272,7 @@ class TestFlux2PromptUpsamplerVision:
     def test_upsample_without_image_sends_string_content(self):
         """Without reference image, message content should be a plain string."""
         from unittest.mock import patch, MagicMock
-        import orjson
+        import json
         from llm_dit.utils.prompt_rewriter import Flux2PromptUpsampler
 
         upsampler = Flux2PromptUpsampler(api_url="http://fake:8080")
@@ -284,7 +284,7 @@ class TestFlux2PromptUpsamplerVision:
         with patch("httpx.post", return_value=mock_resp) as mock_post:
             upsampler.upsample("a beautiful landscape")
 
-            body = orjson.loads(mock_post.call_args.kwargs["content"])
+            body = json.loads(mock_post.call_args.kwargs["content"])
 
             user_msg = body["messages"][-1]
             assert isinstance(user_msg["content"], str), (

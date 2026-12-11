@@ -1,7 +1,7 @@
 """
 LTX-2 Audio VAE Loader - Weight Loading for AudioDecoder and Vocoder.
 
-Last Updated: 2026-02-26
+Last Updated: 2026-12-11
 
 Loads official LTX-2 audio VAE and vocoder checkpoints into our pure
 PyTorch implementations. Handles key mapping between diffusers format
@@ -26,11 +26,11 @@ Usage:
     vocoder = load_vocoder("models/LTX-2/vocoder/")
 """
 
+import json
 import logging
 from pathlib import Path
 from typing import Dict, Union
 
-import orjson
 import torch
 
 from .decoder import AudioDecoder
@@ -64,8 +64,8 @@ def _load_config(path: Path) -> dict:
     config_path = path / "config.json" if path.is_dir() else path.parent / "config.json"
 
     if config_path.exists():
-        with open(config_path, "rb") as f:
-            return orjson.loads(f.read())
+        with open(config_path, encoding="utf-8") as f:
+            return json.load(f)
 
     return {}
 

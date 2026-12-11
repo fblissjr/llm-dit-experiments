@@ -1,10 +1,18 @@
-last updated: 2026-03-26
+last updated: 2026-12-11
 
 # changelog
 
 
 All notable changes to this project will be documented in this file.
 Uses [Semantic Versioning](https://semver.org/).
+
+## 0.9.34
+
+### removed
+- **`orjson` dependency**: Dropped from `pyproject.toml` because current orjson has open advisories with no fixed release. Do not add it back.
+
+### changed
+- **JSON serialization**: All code uses stdlib `json`. `sse_event()` and the prompt-rewriter request bodies pass `separators=(",", ":")` and `ensure_ascii=False`, keeping the compact raw-UTF-8 wire format. Float exponents below 1e-4 now print as `1e-07` rather than `1e-7` (same value). Indented files (batch metrics, OpenAPI export, `gen.py --json`, test run manifests) keep `indent=2` and raw UTF-8.
 
 ## 0.9.33
 

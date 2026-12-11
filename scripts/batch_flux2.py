@@ -30,13 +30,13 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime
+import json
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import httpx
-import orjson
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -210,7 +210,7 @@ def _stream_generate(
                 if not line or not line.startswith("data: "):
                     continue
                 try:
-                    event = orjson.loads(line[6:])
+                    event = json.loads(line[6:])
                 except Exception:
                     continue
 
@@ -404,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
     label = args.label or args.model_name or "batch"
     ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     metrics_path = output_dir / f"metrics_{label}_{ts}.json"
-    metrics_path.write_bytes(orjson.dumps(metrics, option=orjson.OPT_INDENT_2))
+    metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Metrics:    {metrics_path}")
 
     return 1 if failed > 0 else 0

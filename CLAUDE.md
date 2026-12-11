@@ -1,6 +1,6 @@
-# agent context (v0.9.33)
+# agent context (v0.9.34)
 
-*last updated: 2026-03-30*
+*last updated: 2026-12-11*
 
 Quick reference for LLM agents. This is a hobbyist exploration platform -- not a product. The codebase evolves to support whatever we're curious about next.
 
@@ -18,6 +18,7 @@ Quick reference for LLM agents. This is a hobbyist exploration platform -- not a
 - **use `ModelManager`** for all model load/unload/reload -- never manipulate model globals directly
 - **always update state** after significant work (see AFTER section below)
 - **use `bun`** for all frontend ops (`bun install`, `bun run`, `bunx`) -- never `npm` or `yarn`
+- **use stdlib `json`** for all JSON -- never add `orjson` back (dropped for open advisories with no fixed release). Pass `ensure_ascii=False` where text may be non-ASCII, and `separators=(",", ":")` for wire formats such as SSE
 - **always update config.toml AND config.toml.example** when adding or changing any pipeline config parameter -- for all pipelines, not just the one you're working on
 
 ### configuration rules
@@ -97,7 +98,7 @@ This is a multi-workstream project. Encoders and core infra are shared across pi
 | VRAM bar | `web/frontend-v2/src/components/common/VRAMBar.tsx` | Shared VRAM usage bar component used by StatusBar and SettingsMenu |
 | CLI-over-API | `scripts/gen.py` | Thin httpx client (~550 lines): `flux2`, `zimage`, `ltx2`, `qwen`, `status` subcommands. Tests: `tests/unit/test_gen_cli.py` (57 tests) |
 | Batch generation | `scripts/batch_flux2.py` | Batch FLUX.2: same prompt, different reference images. Reads `config.toml` for server/model defaults. Resume support. Tests: `tests/unit/test_batch_flux2.py` (25 tests) |
-| SSE helpers | `web/utils.py` | `sse_event()` formatter (orjson-based), `create_image_response()` factory; used by all streaming routers |
+| SSE helpers | `web/utils.py` | `sse_event()` formatter (stdlib `json`, compact single-line), `create_image_response()` factory; used by all streaming routers |
 | Memory cleanup | `src/llm_dit/utils/memory.py` | `cleanup_memory()` -- centralized gc.collect + torch.cuda.empty_cache (CUDA guard) |
 | Quant aliases | `src/llm_dit/quantization/__init__.py` | `QUANT_ALIASES` dict -- canonical `"fp8"` -> `"fp8-dynamic"` mapping (single source of truth) |
 | FP8 forward | `src/llm_dit/quantization/fp8_cast.py` | `amend_forward_with_upcast()` -- dual-path: `torch._scaled_mm` (SM89+, 2x faster, dynamic activation scaling) or bf16 upcast fallback. `invalidate_scaled_mm_caches()` after LoRA fusion. `LLM_DIT_FORCE_FP8_UPCAST=1` env var forces upcast path. |

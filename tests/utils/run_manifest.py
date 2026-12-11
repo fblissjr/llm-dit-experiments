@@ -1,11 +1,11 @@
 """
 Consolidated run metadata for inspectable test runs.
 
-Last Updated: 2026-02-10
+Last Updated: 2026-12-11
 
 RunManifest captures everything needed to understand a generation test run:
 identity, inputs, config, outputs, statistics, and performance. Serialized
-to JSON via orjson for human and Claude inspection.
+to JSON via stdlib json for human and Claude inspection.
 
 Run with:
     uv run pytest tests/utils/ -v
@@ -13,13 +13,13 @@ Run with:
 
 from __future__ import annotations
 
+import json
 import sys
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
-import orjson
 import torch
 
 
@@ -145,14 +145,14 @@ class RunManifest:
         self.frame_indices = list(indices)
 
     def save(self, path: Path) -> None:
-        """Serialize to JSON via orjson."""
+        """Serialize to indented UTF-8 JSON."""
         data = _manifest_to_dict(self)
-        path.write_bytes(orjson.dumps(data, option=orjson.OPT_INDENT_2))
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
     @classmethod
     def load(cls, path: Path) -> RunManifest:
         """Deserialize from JSON."""
-        data = orjson.loads(path.read_bytes())
+        data = json.loads(path.read_text(encoding="utf-8"))
         return cls(**data)
 
 

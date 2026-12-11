@@ -11,14 +11,24 @@ Supports:
 
 Based on: coderef/HF-Space-Qwen-Image-2512/app.py
 
-last updated: 2026-03-14
+last updated: 2026-12-11
 """
 
+import json
 import logging
 import re
 from typing import Optional, Protocol
 
 logger = logging.getLogger(__name__)
+
+
+def _json_body(payload: dict) -> bytes:
+    """Encode an HTTP request body as compact UTF-8 JSON.
+
+    Prompts are often non-ASCII (CJK detection below), so they are sent as
+    raw UTF-8 rather than \\u escapes.
+    """
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 # Language detection - check for CJK characters
@@ -347,7 +357,6 @@ class PromptRewriter:
     ) -> str:
         """Call heylookitsanllm API (OpenAI-compatible)."""
         import httpx
-        import orjson
 
         if not self.api_url:
             raise RuntimeError("No API URL configured for PromptRewriter")
@@ -366,12 +375,12 @@ class PromptRewriter:
         try:
             resp = httpx.post(
                 url,
-                content=orjson.dumps(payload),
+                content=_json_body(payload),
                 headers={"Content-Type": "application/json"},
                 timeout=self.timeout,
             )
             resp.raise_for_status()
-            result = orjson.loads(resp.content)
+            result = json.loads(resp.content)
             return result["choices"][0]["message"]["content"]
         except httpx.HTTPStatusError as e:
             logger.error(f"API request failed: {e.response.status_code} {e.response.text[:200]}")
@@ -580,7 +589,6 @@ class Flux2PromptUpsampler:
 
         try:
             import httpx
-            import orjson
 
             url = f"{self.api_url.rstrip('/')}/v1/chat/completions"
             payload: dict = {
@@ -600,12 +608,12 @@ class Flux2PromptUpsampler:
             logger.info(f"[FLUX2:Upsample] {mode} upsampling via {self.api_model}")
             resp = httpx.post(
                 url,
-                content=orjson.dumps(payload),
+                content=_json_body(payload),
                 headers={"Content-Type": "application/json"},
                 timeout=self.timeout,
             )
             resp.raise_for_status()
-            result = orjson.loads(resp.content)
+            result = json.loads(resp.content)
             upsampled = result["choices"][0]["message"]["content"].strip()
 
             logger.info(f"[FLUX2:Upsample] {mode}: {len(prompt)} -> {len(upsampled)} chars")

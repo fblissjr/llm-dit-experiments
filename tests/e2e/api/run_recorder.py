@@ -1,6 +1,6 @@
 """Run recorder: captures all metadata for a single E2E test run.
 
-last updated: 2026-02-12
+last updated: 2026-12-11
 
 Wraps a TestClient to capture request/response pairs, server context,
 environment info, and generated outputs. Writes everything to a structured
@@ -24,6 +24,7 @@ Output directory structure:
 from __future__ import annotations
 
 import base64
+import json
 import logging
 import sys
 import time
@@ -31,7 +32,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import orjson
 import torch
 
 if TYPE_CHECKING:
@@ -273,6 +273,6 @@ class RunRecorder:
         return manifest_path
 
     def _write_json(self, filename: str, data: Any) -> None:
-        """Write JSON to output directory using orjson."""
+        """Write indented UTF-8 JSON to the output directory."""
         path = self.output_dir / filename
-        path.write_bytes(orjson.dumps(data, option=orjson.OPT_INDENT_2))
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")

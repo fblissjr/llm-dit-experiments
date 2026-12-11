@@ -1,7 +1,7 @@
 """
 Unit tests for RunManifest metadata dataclass.
 
-Last Updated: 2026-02-10
+Last Updated: 2026-12-11
 
 Run with:
     uv run pytest tests/utils/test_run_manifest.py -v
@@ -9,10 +9,10 @@ Run with:
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import numpy as np
-import orjson
 import torch
 
 from tests.utils.run_manifest import RunManifest
@@ -127,7 +127,7 @@ class TestRunManifestFrameInfo:
 
 
 class TestRunManifestSerialization:
-    """Tests for save/load round-trip via orjson."""
+    """Tests for save/load round-trip via stdlib json."""
 
     def _populated_manifest(self) -> RunManifest:
         """Create a fully-populated manifest for testing."""
@@ -182,7 +182,7 @@ class TestRunManifestSerialization:
         m.save(path)
 
         raw = path.read_bytes()
-        data = orjson.loads(raw)
+        data = json.loads(raw)
         assert isinstance(data, dict)
         assert data["test_name"] == "test_full"
         assert data["seed"] == 42

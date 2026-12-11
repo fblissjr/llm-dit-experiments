@@ -31,13 +31,13 @@ from __future__ import annotations
 
 import argparse
 import base64
+import json
 import sys
 import time
 from pathlib import Path
 from typing import Any
 
 import httpx
-import orjson
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -373,7 +373,7 @@ def handle_json(
     data = resp.json()
 
     if args.json:
-        sys.stdout.buffer.write(orjson.dumps(data, option=orjson.OPT_INDENT_2))
+        sys.stdout.buffer.write(json.dumps(data, indent=2, ensure_ascii=False).encode("utf-8"))
         sys.stdout.buffer.write(b"\n")
         return 0
 
@@ -392,7 +392,7 @@ def handle_sse(
             continue
         if line.startswith("data: "):
             try:
-                event = orjson.loads(line[6:])
+                event = json.loads(line[6:])
             except Exception:
                 continue
 
@@ -434,7 +434,7 @@ def handle_sse(
         return 1
 
     if args.json:
-        sys.stdout.buffer.write(orjson.dumps(last_data, option=orjson.OPT_INDENT_2))
+        sys.stdout.buffer.write(json.dumps(last_data, indent=2, ensure_ascii=False).encode("utf-8"))
         sys.stdout.buffer.write(b"\n")
         return 0
 

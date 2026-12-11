@@ -5,10 +5,9 @@ Extracted from server.py to avoid circular imports and duplication.
 
 import base64
 import io
+import json
 import time
 from typing import Optional, Union
-
-import orjson
 
 from PIL import Image
 
@@ -18,8 +17,13 @@ from web.schemas import ImageGenerationResult, LoRAInfo
 
 
 def sse_event(data: dict) -> str:
-    """Format a dict as an SSE data line. Used by all streaming endpoints."""
-    return f"data: {orjson.dumps(data).decode()}\n\n"
+    """Format a dict as an SSE data line. Used by all streaming endpoints.
+
+    Compact separators and raw UTF-8 (no \\u escapes) keep the wire format
+    unchanged; no indent, so the payload stays on one data line.
+    """
+    payload = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
+    return f"data: {payload}\n\n"
 
 
 def create_image_response(
